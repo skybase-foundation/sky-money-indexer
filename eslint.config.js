@@ -9,7 +9,18 @@ import tseslint from 'typescript-eslint';
 // Type-aware rules need the generated types, so run `pnpm codegen` first.
 export default defineConfig(
   // Generated or vendored: not ours to fix. `envio-env.d.ts` is rewritten by codegen.
-  globalIgnores(['.envio/', 'generated/', 'abis/', 'build/', 'data/', 'node_modules/', 'envio-env.d.ts']),
+  // `.claude/` holds agent worktrees, each a full copy of the repo; flat config
+  // does not skip dot-directories or read `.gitignore`, so it must be named.
+  globalIgnores([
+    '.envio/',
+    'generated/',
+    'abis/',
+    'build/',
+    'data/',
+    'node_modules/',
+    '.claude/',
+    'envio-env.d.ts',
+  ]),
   eslint.configs.recommended,
   tseslint.configs.recommendedTypeChecked,
   {
@@ -34,6 +45,24 @@ export default defineConfig(
       // and it is the opposite mistake (a promise left unawaited) that loses
       // writes; that one is covered by the rules above.
       '@typescript-eslint/require-await': 'off',
+    },
+  },
+  {
+    // CommonJS files (none in src; test helpers may need one to reach Node's
+    // own loader). Declares the module-scope names `no-undef` would reject.
+    files: ['**/*.cjs'],
+    languageOptions: {
+      sourceType: 'commonjs',
+      globals: {
+        module: 'writable',
+        exports: 'writable',
+        require: 'readonly',
+        __dirname: 'readonly',
+        __filename: 'readonly',
+      },
+    },
+    rules: {
+      '@typescript-eslint/no-require-imports': 'off',
     },
   },
 );
