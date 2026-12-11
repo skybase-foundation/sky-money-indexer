@@ -25,34 +25,36 @@ type Simulated = NonNullable<NonNullable<Parameters<Indexer['process']>[0]['chai
 const run = (indexer: Indexer, events: Simulated[]) => indexer.process({ chains: { 1: { simulate: events } } });
 
 const base = () => ({ contract: 'StakingEngine', srcAddress: ENGINE, ...nextPosition() }) as const;
+// Simulated events are loosely typed here: addresses are plain strings.
+const sim = (event: object) => event as Simulated & ReturnType<typeof nextPosition>;
 const who = { owner: OWNER, index: 0n };
 
 const open = (owner = OWNER, index = 0n, urn = URN) =>
-  ({ ...base(), event: 'StakingOpen', params: { owner, index, urn } }) as const;
+  sim({ ...base(), event: 'StakingOpen', params: { owner, index, urn } });
 const lock = (wad: bigint, ref = 0, owner = OWNER, index = 0n) =>
-  ({ ...base(), event: 'StakingLock', params: { owner, index, wad, ref } }) as const;
+  sim({ ...base(), event: 'StakingLock', params: { owner, index, wad, ref: BigInt(ref) } });
 const free = (wad: bigint) =>
-  ({ ...base(), event: 'StakingFree', params: { ...who, to: TO, wad, freed: wad } }) as const;
+  sim({ ...base(), event: 'StakingFree', params: { ...who, to: TO, wad, freed: wad } });
 const freeNoFee = (wad: bigint) =>
-  ({ ...base(), event: 'StakingFreeNoFee', params: { ...who, to: TO, wad } }) as const;
-const draw = (wad: bigint) => ({ ...base(), event: 'StakingDraw', params: { ...who, to: TO, wad } }) as const;
-const wipe = (wad: bigint) => ({ ...base(), event: 'StakingWipe', params: { ...who, wad } }) as const;
+  sim({ ...base(), event: 'StakingFreeNoFee', params: { ...who, to: TO, wad } });
+const draw = (wad: bigint) => sim({ ...base(), event: 'StakingDraw', params: { ...who, to: TO, wad } });
+const wipe = (wad: bigint) => sim({ ...base(), event: 'StakingWipe', params: { ...who, wad } });
 const selectDelegate = (voteDelegate: string) =>
-  ({ ...base(), event: 'StakingSelectVoteDelegate', params: { ...who, voteDelegate } }) as const;
+  sim({ ...base(), event: 'StakingSelectVoteDelegate', params: { ...who, voteDelegate } });
 const selectFarm = (farm: string, ref = 0) =>
-  ({ ...base(), event: 'StakingSelectFarm', params: { ...who, farm, ref } }) as const;
+  sim({ ...base(), event: 'StakingSelectFarm', params: { ...who, farm, ref: BigInt(ref) } });
 const getReward = (farm: string, amt: bigint) =>
-  ({ ...base(), event: 'StakingGetReward', params: { ...who, farm, to: TO, amt } }) as const;
-const onKick = (urn: string, wad: bigint) => ({ ...base(), event: 'StakingOnKick', params: { urn, wad } }) as const;
-const addFarm = (farm: string) => ({ ...base(), event: 'StakingAddFarm', params: { farm } }) as const;
-const delFarm = (farm: string) => ({ ...base(), event: 'StakingDelFarm', params: { farm } }) as const;
+  sim({ ...base(), event: 'StakingGetReward', params: { ...who, farm, to: TO, amt } });
+const onKick = (urn: string, wad: bigint) => sim({ ...base(), event: 'StakingOnKick', params: { urn, wad } });
+const addFarm = (farm: string) => sim({ ...base(), event: 'StakingAddFarm', params: { farm } });
+const delFarm = (farm: string) => sim({ ...base(), event: 'StakingDelFarm', params: { farm } });
 const createDelegate = (voteDelegate: string) =>
-  ({
+  sim({
     contract: 'DelegateFactoryV3',
     event: 'CreateVoteDelegate',
     ...nextPosition(),
     params: { usr: `0x${voteDelegate.slice(2, 4).repeat(19)}ff`, voteDelegate },
-  }) as const;
+  });
 
 describe('StakingEngine locks and frees', () => {
   it('keeps the running skyLocked total across Lock, Free and FreeNoFee', async (t) => {

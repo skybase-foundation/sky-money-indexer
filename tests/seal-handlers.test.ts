@@ -29,41 +29,43 @@ type Simulated = NonNullable<NonNullable<Parameters<Indexer['process']>[0]['chai
 const run = (indexer: Indexer, events: Simulated[]) => indexer.process({ chains: { 1: { simulate: events } } });
 
 const base = () => ({ contract: 'LockstakeEngine', srcAddress: ENGINE, ...nextPosition() }) as const;
+// Simulated events are loosely typed here: addresses are plain strings.
+const sim = (event: object) => event as Simulated & ReturnType<typeof nextPosition>;
 const who = { owner: OWNER, index: 0n };
 
 const open = (owner = OWNER, index = 0n, urn = URN) =>
-  ({ ...base(), event: 'SealOpen', params: { owner, index, urn } }) as const;
+  sim({ ...base(), event: 'SealOpen', params: { owner, index, urn } });
 const lock = (wad: bigint, ref = 0, owner = OWNER, index = 0n) =>
-  ({ ...base(), event: 'SealLock', params: { owner, index, wad, ref } }) as const;
+  sim({ ...base(), event: 'SealLock', params: { owner, index, wad, ref: BigInt(ref) } });
 const free = (wad: bigint) =>
-  ({ ...base(), event: 'SealFree', params: { ...who, to: TO, wad, freed: wad - wad / 10n } }) as const;
+  sim({ ...base(), event: 'SealFree', params: { ...who, to: TO, wad, freed: wad - wad / 10n } });
 const freeNoFee = (wad: bigint) =>
-  ({ ...base(), event: 'SealFreeNoFee', params: { ...who, to: TO, wad } }) as const;
-const draw = (wad: bigint) => ({ ...base(), event: 'SealDraw', params: { ...who, to: TO, wad } }) as const;
-const wipe = (wad: bigint) => ({ ...base(), event: 'SealWipe', params: { ...who, wad } }) as const;
+  sim({ ...base(), event: 'SealFreeNoFee', params: { ...who, to: TO, wad } });
+const draw = (wad: bigint) => sim({ ...base(), event: 'SealDraw', params: { ...who, to: TO, wad } });
+const wipe = (wad: bigint) => sim({ ...base(), event: 'SealWipe', params: { ...who, wad } });
 const selectDelegate = (voteDelegate: string) =>
-  ({ ...base(), event: 'SealSelectVoteDelegate', params: { ...who, voteDelegate } }) as const;
+  sim({ ...base(), event: 'SealSelectVoteDelegate', params: { ...who, voteDelegate } });
 const selectFarm = (farm: string, ref = 0) =>
-  ({ ...base(), event: 'SealSelectFarm', params: { ...who, farm, ref } }) as const;
+  sim({ ...base(), event: 'SealSelectFarm', params: { ...who, farm, ref: BigInt(ref) } });
 const getReward = (farm: string, amt: bigint) =>
-  ({ ...base(), event: 'GetReward', params: { ...who, farm, to: TO, amt } }) as const;
-const onKick = (urn: string, wad: bigint) => ({ ...base(), event: 'OnKick', params: { urn, wad } }) as const;
-const addFarm = (farm: string) => ({ ...base(), event: 'SealAddFarm', params: { farm } }) as const;
+  sim({ ...base(), event: 'GetReward', params: { ...who, farm, to: TO, amt } });
+const onKick = (urn: string, wad: bigint) => sim({ ...base(), event: 'OnKick', params: { urn, wad } });
+const addFarm = (farm: string) => sim({ ...base(), event: 'SealAddFarm', params: { farm } });
 const lockSky = (skyWad: bigint, ref = 0) =>
-  ({ ...base(), event: 'LockSky', params: { ...who, skyWad, ref } }) as const;
+  sim({ ...base(), event: 'LockSky', params: { ...who, skyWad, ref: BigInt(ref) } });
 const freeSky = (skyWad: bigint) =>
-  ({ ...base(), event: 'FreeSky', params: { ...who, to: TO, skyWad, skyFreed: skyWad - skyWad / 10n } }) as const;
-const onTake = (urn: string, wad: bigint) => ({ ...base(), event: 'OnTake', params: { urn, who: TAKER, wad } }) as const;
+  sim({ ...base(), event: 'FreeSky', params: { ...who, to: TO, skyWad, skyFreed: skyWad - skyWad / 10n } });
+const onTake = (urn: string, wad: bigint) => sim({ ...base(), event: 'OnTake', params: { urn, who: TAKER, wad } });
 const onRemove = (urn: string, sold: bigint) =>
-  ({ ...base(), event: 'OnRemove', params: { urn, sold, burn: 0n, refund: 0n } }) as const;
-const delFarm = (farm: string) => ({ ...base(), event: 'SealDelFarm', params: { farm } }) as const;
+  sim({ ...base(), event: 'OnRemove', params: { urn, sold, burn: 0n, refund: 0n } });
+const delFarm = (farm: string) => sim({ ...base(), event: 'SealDelFarm', params: { farm } });
 const createDelegate = (voteDelegate: string) =>
-  ({
+  sim({
     contract: 'DelegateFactoryV3',
     event: 'CreateVoteDelegate',
     ...nextPosition(),
     params: { usr: `0x${voteDelegate.slice(2, 4).repeat(19)}ff`, voteDelegate },
-  }) as const;
+  });
 
 describe('LockstakeEngine locks and frees', () => {
   it('keeps the running mkrLocked total across Lock, Free and FreeNoFee', async (t) => {
@@ -518,10 +520,10 @@ describe('LockstakeEngine permissions', () => {
   it('records Rely, Deny, Hope and Nope', async (t) => {
     const indexer = createTestIndexer();
     await run(indexer, [
-      { ...base(), event: 'SealRely', params: { usr: USR } },
-      { ...base(), event: 'SealDeny', params: { usr: USR } },
-      { ...base(), event: 'Hope', params: { ...who, usr: USR } },
-      { ...base(), event: 'Nope', params: { owner: OWNER, index: 3n, usr: USR } },
+      sim({ ...base(), event: 'SealRely', params: { usr: USR } }),
+      sim({ ...base(), event: 'SealDeny', params: { usr: USR } }),
+      sim({ ...base(), event: 'Hope', params: { ...who, usr: USR } }),
+      sim({ ...base(), event: 'Nope', params: { owner: OWNER, index: 3n, usr: USR } }),
     ]);
 
     const relies = await indexer.SealRely.getAll();
