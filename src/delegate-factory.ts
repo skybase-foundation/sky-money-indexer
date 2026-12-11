@@ -65,7 +65,7 @@ indexer.onEvent({ contract: 'DelegateFactory', event: 'CreateVoteDelegate' }, as
   }
 
   // Create delegate admin entity, it links the owner address with the delegate contract
-  let delegateAdmin = await context.DelegateAdmin.get(adminId);
+  const delegateAdmin = await context.DelegateAdmin.get(adminId);
   if (!delegateAdmin) {
     context.DelegateAdmin.set({
       id: adminId,

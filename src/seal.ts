@@ -47,7 +47,7 @@ indexer.onEvent({ contract: 'LockstakeEngine', event: 'SealOpen' }, async ({ eve
 
 indexer.onEvent({ contract: 'LockstakeEngine', event: 'SealSelectVoteDelegate' }, async ({ event, context }) => {
   const urnAddress = await resolveUrnAddress(event, context);
-  let urn = await getSealUrn(urnAddress, event.chainId, context);
+  const urn = await getSealUrn(urnAddress, event.chainId, context);
 
   const oldDelegateId = urn.voteDelegate_id;
   let oldDelegate: Delegate | null = null;
@@ -55,7 +55,7 @@ indexer.onEvent({ contract: 'LockstakeEngine', event: 'SealSelectVoteDelegate' }
     oldDelegate = (await context.Delegate.get(oldDelegateId)) ?? null;
   }
   const newDelegateAddress = event.params.voteDelegate;
-  let newDelegate = await getDelegate(
+  const newDelegate = await getDelegate(
     newDelegateAddress,
     event.chainId,
     context,
@@ -160,8 +160,8 @@ indexer.onEvent({ contract: 'LockstakeEngine', event: 'SealSelectVoteDelegate' }
 
 indexer.onEvent({ contract: 'LockstakeEngine', event: 'SealSelectFarm' }, async ({ event, context }) => {
   const urnAddress = await resolveUrnAddress(event, context);
-  let urn = await getSealUrn(urnAddress, event.chainId, context);
-  let reward = await getReward(event.params.farm, event.chainId, context);
+  const urn = await getSealUrn(urnAddress, event.chainId, context);
+  const reward = await getReward(event.params.farm, event.chainId, context);
 
   const ref = Number(event.params.ref) || 0;
 
@@ -184,7 +184,7 @@ indexer.onEvent({ contract: 'LockstakeEngine', event: 'SealSelectFarm' }, async 
 });
 
 indexer.onEvent({ contract: 'LockstakeEngine', event: 'SealAddFarm' }, async ({ event, context }) => {
-  let reward = await getReward(event.params.farm, event.chainId, context);
+  const reward = await getReward(event.params.farm, event.chainId, context);
   context.Reward.set({
     ...reward,
     lockstakeActive: true,
@@ -192,7 +192,7 @@ indexer.onEvent({ contract: 'LockstakeEngine', event: 'SealAddFarm' }, async ({ 
 });
 
 indexer.onEvent({ contract: 'LockstakeEngine', event: 'SealDelFarm' }, async ({ event, context }) => {
-  let reward = await getReward(event.params.farm, event.chainId, context);
+  const reward = await getReward(event.params.farm, event.chainId, context);
   context.Reward.set({
     ...reward,
     lockstakeActive: false,
@@ -202,7 +202,7 @@ indexer.onEvent({ contract: 'LockstakeEngine', event: 'SealDelFarm' }, async ({ 
 indexer.onEvent({ contract: 'LockstakeEngine', event: 'SealLock' }, async ({ event, context }) => {
   const amount = event.params.wad;
   const urnAddress = await resolveUrnAddress(event, context);
-  let urn = await getSealUrn(urnAddress, event.chainId, context);
+  const urn = await getSealUrn(urnAddress, event.chainId, context);
 
   const ref = Number(event.params.ref) || 0;
 
@@ -258,7 +258,7 @@ indexer.onEvent({ contract: 'LockstakeEngine', event: 'LockSky' }, async ({ even
       : Promise.resolve(24000n),
   ]);
 
-  let urn = await getSealUrn(urnAddress, event.chainId, context);
+  const urn = await getSealUrn(urnAddress, event.chainId, context);
 
   const ref = Number(event.params.ref) || 0;
 
@@ -304,7 +304,7 @@ indexer.onEvent({ contract: 'LockstakeEngine', event: 'LockSky' }, async ({ even
 indexer.onEvent({ contract: 'LockstakeEngine', event: 'SealFree' }, async ({ event, context }) => {
   const amount = event.params.wad;
   const urnAddress = await resolveUrnAddress(event, context);
-  let urn = await getSealUrn(urnAddress, event.chainId, context);
+  const urn = await getSealUrn(urnAddress, event.chainId, context);
 
   context.SealFree.set({
     id: `${event.chainId}-${event.transaction.hash}-${event.logIndex}`,
@@ -359,7 +359,7 @@ indexer.onEvent({ contract: 'LockstakeEngine', event: 'FreeSky' }, async ({ even
       : Promise.resolve(24000n),
   ]);
 
-  let urn = await getSealUrn(urnAddress, event.chainId, context);
+  const urn = await getSealUrn(urnAddress, event.chainId, context);
 
   context.SealFreeSky.set({
     id: `${event.chainId}-${event.transaction.hash}-${event.logIndex}`,
@@ -404,7 +404,7 @@ indexer.onEvent({ contract: 'LockstakeEngine', event: 'FreeSky' }, async ({ even
 indexer.onEvent({ contract: 'LockstakeEngine', event: 'SealFreeNoFee' }, async ({ event, context }) => {
   const amount = event.params.wad;
   const urnAddress = await resolveUrnAddress(event, context);
-  let urn = await getSealUrn(urnAddress, event.chainId, context);
+  const urn = await getSealUrn(urnAddress, event.chainId, context);
 
   context.SealFreeNoFee.set({
     id: `${event.chainId}-${event.transaction.hash}-${event.logIndex}`,
@@ -445,7 +445,7 @@ indexer.onEvent({ contract: 'LockstakeEngine', event: 'SealFreeNoFee' }, async (
 
 indexer.onEvent({ contract: 'LockstakeEngine', event: 'SealDraw' }, async ({ event, context }) => {
   const urnAddress = await resolveUrnAddress(event, context);
-  let urn = await getSealUrn(urnAddress, event.chainId, context);
+  const urn = await getSealUrn(urnAddress, event.chainId, context);
 
   context.SealDraw.set({
     id: `${event.chainId}-${event.transaction.hash}-${event.logIndex}`,
@@ -467,7 +467,7 @@ indexer.onEvent({ contract: 'LockstakeEngine', event: 'SealDraw' }, async ({ eve
 
 indexer.onEvent({ contract: 'LockstakeEngine', event: 'SealWipe' }, async ({ event, context }) => {
   const urnAddress = await resolveUrnAddress(event, context);
-  let urn = await getSealUrn(urnAddress, event.chainId, context);
+  const urn = await getSealUrn(urnAddress, event.chainId, context);
 
   context.SealWipe.set({
     id: `${event.chainId}-${event.transaction.hash}-${event.logIndex}`,
@@ -488,7 +488,7 @@ indexer.onEvent({ contract: 'LockstakeEngine', event: 'SealWipe' }, async ({ eve
 
 indexer.onEvent({ contract: 'LockstakeEngine', event: 'GetReward' }, async ({ event, context }) => {
   const urnAddress = await resolveUrnAddress(event, context);
-  let urn = await getSealUrn(urnAddress, event.chainId, context);
+  const urn = await getSealUrn(urnAddress, event.chainId, context);
 
   context.SealGetReward.set({
     id: `${event.chainId}-${event.transaction.hash}-${event.logIndex}`,
@@ -505,7 +505,7 @@ indexer.onEvent({ contract: 'LockstakeEngine', event: 'GetReward' }, async ({ ev
 });
 
 indexer.onEvent({ contract: 'LockstakeEngine', event: 'OnKick' }, async ({ event, context }) => {
-  let urn = await getSealUrn(event.params.urn, event.chainId, context);
+  const urn = await getSealUrn(event.params.urn, event.chainId, context);
 
   context.SealOnKick.set({
     id: `${event.chainId}-${event.transaction.hash}-${event.logIndex}`,
@@ -524,7 +524,7 @@ indexer.onEvent({ contract: 'LockstakeEngine', event: 'OnKick' }, async ({ event
 });
 
 indexer.onEvent({ contract: 'LockstakeEngine', event: 'OnTake' }, async ({ event, context }) => {
-  let urn = await getSealUrn(event.params.urn, event.chainId, context);
+  const urn = await getSealUrn(event.params.urn, event.chainId, context);
 
   context.SealOnTake.set({
     id: `${event.chainId}-${event.transaction.hash}-${event.logIndex}`,
@@ -539,7 +539,7 @@ indexer.onEvent({ contract: 'LockstakeEngine', event: 'OnTake' }, async ({ event
 });
 
 indexer.onEvent({ contract: 'LockstakeEngine', event: 'OnRemove' }, async ({ event, context }) => {
-  let urn = await getSealUrn(event.params.urn, event.chainId, context);
+  const urn = await getSealUrn(event.params.urn, event.chainId, context);
 
   context.SealOnRemove.set({
     id: `${event.chainId}-${event.transaction.hash}-${event.logIndex}`,

@@ -1,5 +1,5 @@
 import { describe, it } from 'vitest';
-import { createTestIndexer } from 'envio';
+import { createTestIndexer, type EvmOnEventContext } from 'envio';
 import { getStakingEngineUrn } from '../src/helpers/getStakingEngineUrn';
 import { getSealUrn } from '../src/helpers/getSealUrn';
 import { resolveUrnAddress } from '../src/helpers/resolveUrn';
@@ -40,7 +40,7 @@ describe('StakingEngine urn resolution', () => {
               srcAddress: STAKING_ENGINE,
               block: { number: BLOCK },
               transaction: { hash: TX_HASH },
-              params: { owner: OWNER, index: INDEX, wad: WAD, ref: 0 },
+              params: { owner: OWNER, index: INDEX, wad: WAD, ref: 0n },
             },
             {
               contract: 'StakingEngine',
@@ -48,7 +48,7 @@ describe('StakingEngine urn resolution', () => {
               srcAddress: STAKING_ENGINE,
               block: { number: BLOCK },
               transaction: { hash: TX_HASH },
-              params: { owner: OWNER, index: INDEX, farm: FARM, ref: 0 },
+              params: { owner: OWNER, index: INDEX, farm: FARM, ref: 0n },
             },
           ],
         },
@@ -65,12 +65,12 @@ describe('StakingEngine urn resolution', () => {
 
     const locks = await indexer.StakingLock.getAll();
     t.expect(locks).toHaveLength(1);
-    t.expect(locks[0]!.urn_id).toBe(`1-${URN}`);
-    t.expect(locks[0]!.wad).toBe(WAD);
+    t.expect(locks[0].urn_id).toBe(`1-${URN}`);
+    t.expect(locks[0].wad).toBe(WAD);
 
     const selectRewards = await indexer.StakingSelectReward.getAll();
     t.expect(selectRewards).toHaveLength(1);
-    t.expect(selectRewards[0]!.urn_id).toBe(`1-${URN}`);
+    t.expect(selectRewards[0].urn_id).toBe(`1-${URN}`);
 
     // No phantom zero-address urn may ever exist.
     t.expect(await indexer.StakingUrn.get(`1-${ZERO_ADDRESS}`)).toBeUndefined();
@@ -81,7 +81,7 @@ describe('StakingEngine urn resolution', () => {
   });
 
   it('refuses to load a StakingUrn or SealUrn for the zero address', async (t) => {
-    const context = { StakingUrn: { get: async () => undefined }, SealUrn: { get: async () => undefined } } as any;
+    const context = { StakingUrn: { get: async () => undefined }, SealUrn: { get: async () => undefined } } as unknown as EvmOnEventContext;
     await t.expect(getStakingEngineUrn(ZERO_ADDRESS, 1, context)).rejects.toThrow(/zero address/);
     await t.expect(getSealUrn(ZERO_ADDRESS, 1, context)).rejects.toThrow(/zero address/);
   });
@@ -102,7 +102,7 @@ describe('StakingEngine urn resolution', () => {
         // Effect must throw on a zero result; emulate a misbehaving one anyway.
         return ZERO_ADDRESS;
       },
-    } as any;
+    } as unknown as EvmOnEventContext;
     await t.expect(resolveUrnAddress(event, context)).rejects.toThrow(/Could not resolve urn/);
     t.expect(effectCalls).toEqual([
       { chainId: 1, engineAddress: STAKING_ENGINE, owner: OWNER, index: 999n, blockNumber: BigInt(BLOCK) },
@@ -124,7 +124,7 @@ describe('StakingEngine urn resolution', () => {
         effectCalled = true;
         return URN;
       },
-    } as any;
+    } as unknown as EvmOnEventContext;
     await t.expect(resolveUrnAddress(event, context)).rejects.toThrow(/preload/);
     t.expect(effectCalled).toBe(false);
   });

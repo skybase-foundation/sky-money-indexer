@@ -155,7 +155,7 @@ export const readMkrSkyRateEffect = createEffect(
         abi: mkrSkyRateAbi,
         functionName: 'rate',
       });
-      return result as bigint;
+      return result;
     } catch (error) {
       context.log.error('Failed to read MkrSky rate', {
         mkrSkyAddress: input.mkrSkyAddress,
