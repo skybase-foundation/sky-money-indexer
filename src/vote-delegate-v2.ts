@@ -143,6 +143,6 @@ indexer.onEvent({ contract: 'VoteDelegateV2', event: 'Free' }, async ({ event, c
 });
 
 // ReserveHatch handler - placeholder, no logic needed
-indexer.onEvent({ contract: 'VoteDelegateV2', event: 'ReserveHatch' }, async ({ event, context }) => {
+indexer.onEvent({ contract: 'VoteDelegateV2', event: 'ReserveHatch' }, async () => {
   // No-op: placeholder for the ReserveHatch event
 });

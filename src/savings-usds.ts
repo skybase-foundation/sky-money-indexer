@@ -18,7 +18,7 @@ indexer.onEvent({ contract: 'SavingsUsds', event: 'Deposit' }, async ({ event, c
   // Track unique suppliers
   const owner = event.params.owner;
   const supplierId = `${event.chainId}-${owner}`;
-  let supplier = await context.SavingsSupplier.get(supplierId);
+  const supplier = await context.SavingsSupplier.get(supplierId);
   if (!supplier) {
     context.SavingsSupplier.set({ id: supplierId, chainId: event.chainId });
   }

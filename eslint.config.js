@@ -1,0 +1,39 @@
+// @ts-check
+import eslint from '@eslint/js';
+import { defineConfig, globalIgnores } from 'eslint/config';
+import tseslint from 'typescript-eslint';
+
+// Linting here is for correctness, not style: handlers are async functions
+// that read and write entities through `context`, so the rules that earn
+// their keep are the type-aware ones that catch unawaited promises.
+// Type-aware rules need the generated types, so run `pnpm codegen` first.
+export default defineConfig(
+  // Generated or vendored: not ours to fix. `envio-env.d.ts` is rewritten by codegen.
+  globalIgnores(['.envio/', 'generated/', 'abis/', 'build/', 'data/', 'node_modules/', 'envio-env.d.ts']),
+  eslint.configs.recommended,
+  tseslint.configs.recommendedTypeChecked,
+  {
+    languageOptions: {
+      parserOptions: {
+        project: './tsconfig.eslint.json',
+        tsconfigRootDir: import.meta.dirname,
+      },
+    },
+    linterOptions: {
+      reportUnusedDisableDirectives: 'error',
+    },
+    rules: {
+      // Part of recommendedTypeChecked already; listed so they cannot be
+      // dropped by a preset change without someone noticing.
+      '@typescript-eslint/no-floating-promises': 'error',
+      '@typescript-eslint/no-misused-promises': 'error',
+      '@typescript-eslint/await-thenable': 'error',
+
+      // Off: Envio handlers are registered as async functions, and many only
+      // call the synchronous `context.Entity.set()`. Flagging those is noise,
+      // and it is the opposite mistake (a promise left unawaited) that loses
+      // writes; that one is covered by the rules above.
+      '@typescript-eslint/require-await': 'off',
+    },
+  },
+);

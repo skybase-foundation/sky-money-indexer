@@ -33,7 +33,7 @@ indexer.onEvent({ contract: 'PollingEmitterArbitrum', event: 'Voted' }, async ({
 
   const voteId = `${pollId}-${sender}-${event.block.number}`;
 
-  let pollVote = await context.ArbitrumPollVote.get(voteId);
+  const pollVote = await context.ArbitrumPollVote.get(voteId);
   let updatedVoter = {
     ...voter,
     lastVotedTimestamp: BigInt(event.block.timestamp),
