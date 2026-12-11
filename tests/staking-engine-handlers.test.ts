@@ -1,4 +1,4 @@
-import { afterEach, describe, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { createTestIndexer } from 'envio';
 import { nextPosition, stubEffect } from './helpers/effects';
 
@@ -252,7 +252,7 @@ describe('StakingEngine vote delegate selection', () => {
 
     const selects = await indexer.StakingSelectVoteDelegate.getAll();
     t.expect(selects).toHaveLength(1);
-    t.expect(selects[0]!.voteDelegate_id).toBeUndefined();
+    t.expect(selects[0].voteDelegate_id).toBeUndefined();
     t.expect(await indexer.DelegationHistory.getAll()).toHaveLength(0);
   });
 
@@ -363,19 +363,6 @@ describe('StakingEngine reward claims and liquidations', () => {
     t.expect(kicks.every((k) => k.urn_id === URN_ID)).toBe(true);
   });
 
-  // Suspected bug, see the PR description. On chain, onKick takes `wad` out of
-  // the urn's collateral and resets its delegate to the zero address without
-  // emitting Free or SelectVoteDelegate, so OnKick is the only signal.
-  it.fails('takes the kicked collateral out of the urn and away from its delegate on OnKick', async (t) => {
-    const indexer = createTestIndexer();
-    await run(indexer, [createDelegate(DELEGATE_A), open(), lock(100n), selectDelegate(DELEGATE_A), onKick(URN, 100n)]);
-
-    const urn = await indexer.StakingUrn.getOrThrow(URN_ID);
-    t.expect(urn.skyLocked).toBe(0n);
-    t.expect(urn.voteDelegate_id).toBeUndefined();
-    t.expect(await indexer.Delegate.getOrThrow(DELEGATE_A_ID)).toMatchObject({ totalDelegated: 0n, delegators: 0 });
-  });
-
   it('creates a placeholder urn when OnKick names an urn that was never opened', async (t) => {
     const indexer = createTestIndexer();
     await run(indexer, [onKick(URN, 60n)]);
@@ -386,6 +373,43 @@ describe('StakingEngine reward claims and liquidations', () => {
       skyLocked: 0n,
       auctionsCount: 1n,
     });
+  });
+});
+
+// Suspected bug, see the PR description. On chain, onKick takes `wad` out of
+// the urn's collateral and resets its delegate to the zero address without
+// emitting Free or SelectVoteDelegate, so OnKick is the only signal.
+// The setup runs and is checked outside the expected failures, and each
+// it.fails holds one expectation, so a broken setup or a partial fix shows up.
+describe('StakingEngine OnKick on a delegated urn (suspected bug)', () => {
+  let indexer: Indexer;
+
+  beforeAll(async () => {
+    indexer = createTestIndexer();
+    await run(indexer, [createDelegate(DELEGATE_A), open(), lock(100n), selectDelegate(DELEGATE_A)]);
+    expect((await indexer.StakingUrn.getOrThrow(URN_ID)).skyLocked).toBe(100n);
+    expect(await indexer.Delegate.getOrThrow(DELEGATE_A_ID)).toMatchObject({ totalDelegated: 100n, delegators: 1 });
+    await run(indexer, [onKick(URN, 100n)]);
+  });
+
+  it('records the kick and counts the auction', async (t) => {
+    t.expect(await indexer.StakingOnKick.getAll()).toHaveLength(1);
+    t.expect((await indexer.StakingUrn.getOrThrow(URN_ID)).auctionsCount).toBe(1n);
+  });
+
+  it.fails('takes the kicked collateral out of the urn', async (t) => {
+    const urn = await indexer.StakingUrn.getOrThrow(URN_ID);
+    t.expect(urn.skyLocked).toBe(0n);
+  });
+
+  it.fails('clears the delegate of the urn', async (t) => {
+    const urn = await indexer.StakingUrn.getOrThrow(URN_ID);
+    t.expect(urn.voteDelegate_id).toBeUndefined();
+  });
+
+  it.fails('takes the kicked collateral away from the delegate', async (t) => {
+    const delegate = await indexer.Delegate.getOrThrow(DELEGATE_A_ID);
+    t.expect(delegate.totalDelegated).toBe(0n);
   });
 });
 
@@ -417,9 +441,15 @@ describe('StakingEngine urns opened before the indexer started', () => {
     });
   });
 
-  it('fails the batch instead of writing a phantom urn when there is no RPC client', async (t) => {
+  it('fails the batch instead of writing a phantom urn when the ownerUrns read fails', async (t) => {
     const indexer = createTestIndexer();
-    await t.expect(run(indexer, [lock(100n)])).rejects.toThrow();
+    const stub = await stubEffect(indexer, 'readOwnerUrnsEffect', () => {
+      throw new Error('ownerUrns read failed');
+    });
+    restore = stub.restore;
+
+    await t.expect(run(indexer, [lock(100n)])).rejects.toThrow(/ownerUrns read failed/);
+    t.expect(stub.calls.length).toBeGreaterThan(0);
     t.expect(await indexer.StakingUrn.getAll()).toHaveLength(0);
     t.expect(await indexer.StakingLock.getAll()).toHaveLength(0);
   });
