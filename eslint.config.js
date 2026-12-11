@@ -11,6 +11,7 @@ export default defineConfig(
   // Generated or vendored: not ours to fix. `envio-env.d.ts` is rewritten by codegen.
   // `.claude/` holds agent worktrees, each a full copy of the repo; flat config
   // does not skip dot-directories or read `.gitignore`, so it must be named.
+  // Keep `exclude` in tsconfig.eslint.json in step with this list.
   globalIgnores([
     '.envio/',
     'generated/',

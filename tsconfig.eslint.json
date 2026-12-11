@@ -1,8 +1,4 @@
 {
-  // Used only by ESLint's type-aware rules. `eslint .` lints every TS/JS file
-  // in the repo, so this must cover all of them, not just what `tsc` checks:
-  // a linted file missing from here fails with "was not found by the project".
-  // Keep `exclude` in step with `globalIgnores` in eslint.config.js.
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "allowJs": true
