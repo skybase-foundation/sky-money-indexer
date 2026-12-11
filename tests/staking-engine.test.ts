@@ -40,7 +40,7 @@ describe('StakingEngine urn resolution', () => {
               srcAddress: STAKING_ENGINE,
               block: { number: BLOCK },
               transaction: { hash: TX_HASH },
-              params: { owner: OWNER, index: INDEX, wad: WAD, ref: 0 },
+              params: { owner: OWNER, index: INDEX, wad: WAD, ref: 0n },
             },
             {
               contract: 'StakingEngine',
@@ -48,7 +48,7 @@ describe('StakingEngine urn resolution', () => {
               srcAddress: STAKING_ENGINE,
               block: { number: BLOCK },
               transaction: { hash: TX_HASH },
-              params: { owner: OWNER, index: INDEX, farm: FARM, ref: 0 },
+              params: { owner: OWNER, index: INDEX, farm: FARM, ref: 0n },
             },
           ],
         },

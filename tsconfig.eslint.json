@@ -1,6 +1,6 @@
 {
-  // Used only by ESLint's type-aware rules: the main tsconfig covers `src`,
-  // this one also covers the tests and the ESLint config itself.
+  // Used only by ESLint's type-aware rules: the main tsconfig covers `src`
+  // and `tests`, this one also covers the ESLint config itself.
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "allowJs": true
