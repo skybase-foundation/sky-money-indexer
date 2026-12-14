@@ -44,6 +44,10 @@ jobs:
       - name: Type check
         run: pnpm tsc --noEmit
 
+      # Type-aware rules read the generated types, so this must follow codegen.
+      - name: Lint
+        run: pnpm lint
+
       # `pnpm test` is plain `vitest`, which watches; CI needs a single run.
       - name: Test
         run: pnpm vitest run

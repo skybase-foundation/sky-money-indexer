@@ -65,7 +65,7 @@ async function handlePollWithdrawn(
   const blockWithdrawn = event.params.blockWithdrawn;
   const pollId = `${event.chainId}-${event.params.pollId.toString()}`;
 
-  let poll = await context.Poll.get(pollId);
+  const poll = await context.Poll.get(pollId);
 
   if (poll) {
     context.Poll.set({
@@ -102,7 +102,7 @@ async function handlePollVote(
 
   const voteId = `${pollId}-${sender}-${event.block.number}`;
 
-  let pollVote = await context.PollVote.get(voteId);
+  const pollVote = await context.PollVote.get(voteId);
   let updatedVoter = {
     ...voter,
     lastVotedTimestamp: BigInt(event.block.timestamp),

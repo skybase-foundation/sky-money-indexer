@@ -151,7 +151,7 @@ export async function getDelegation(
 ): Promise<{ delegation: Delegation; updatedDelegate: Delegate }> {
   const delegationId = delegate.id + '-' + address;
   let delegation = await context.Delegation.get(delegationId);
-  let updatedDelegate = delegate;
+  const updatedDelegate = delegate;
   if (!delegation) {
     delegation = {
       id: delegationId,

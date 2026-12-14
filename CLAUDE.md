@@ -8,6 +8,7 @@ Blockchain indexer for the Sky Protocol (formerly MakerDAO) using [Envio HyperIn
 - `pnpm dev` — Start local indexer with Docker
 - `pnpm start` / `pnpm stop` — Start/stop production indexer
 - `pnpm tsc --noEmit` — Type check without emitting
+- `pnpm lint` — ESLint with type-aware rules (run `pnpm codegen` first)
 - `pnpm test` — Run tests with vitest
 
 Always run `pnpm codegen` after changing `schema.graphql` or `config.yaml`.
