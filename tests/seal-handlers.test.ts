@@ -1,6 +1,7 @@
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { createTestIndexer } from 'envio';
 import { nextPosition, stubEffect } from './helpers/effects';
+import { byValue } from './helpers/sort';
 
 const ZERO_ADDRESS = '0x0000000000000000000000000000000000000000';
 // config.yaml sets address_format: lowercase, so event.srcAddress is lowercased
@@ -94,9 +95,9 @@ describe('LockstakeEngine locks and frees', () => {
     t.expect(opens[0]).toMatchObject({ owner: OWNER, index: 0n, urn: URN, chainId: 1 });
 
     const locks = await indexer.SealLock.getAll();
-    t.expect(locks.map((l) => [l.urn_id, l.wad, l.ref]).sort()).toEqual([
-      [URN_ID, 100n, 7],
+    t.expect(locks.map((l) => [l.urn_id, l.wad, l.ref]).sort(byValue)).toEqual([
       [URN_ID, 50n, 0],
+      [URN_ID, 100n, 7],
     ]);
 
     const frees = await indexer.SealFree.getAll();
@@ -160,7 +161,7 @@ describe('LockstakeEngine draws and wipes', () => {
     t.expect(urn.mkrLocked).toBe(1000n);
 
     const draws = await indexer.SealDraw.getAll();
-    t.expect(draws.map((d) => d.wad).sort()).toEqual([100n, 400n]);
+    t.expect(draws.map((d) => d.wad).sort(byValue)).toEqual([100n, 400n]);
     t.expect(draws[0]).toMatchObject({ urn_id: URN_ID, index: 0n, to: TO });
 
     const wipes = await indexer.SealWipe.getAll();
@@ -226,7 +227,7 @@ describe('LockstakeEngine vote delegate selection', () => {
     t.expect((await indexer.Delegate.getOrThrow(DELEGATE_B_ID)).totalDelegated).toBe(0n);
 
     const selects = await indexer.SealSelectVoteDelegate.getAll();
-    t.expect(selects.map((s) => s.voteDelegate_id).sort()).toEqual([DELEGATE_A_ID, DELEGATE_B_ID, undefined]);
+    t.expect(selects.map((s) => s.voteDelegate_id).sort(byValue)).toEqual([DELEGATE_A_ID, DELEGATE_B_ID, undefined]);
     t.expect(selects.every((s) => s.urn_id === URN_ID && s.index === 0n)).toBe(true);
 
     // select A (+100), lock (+50), free (-10), freeNoFee (-15), A->B (-125, +125), undelegate (-125)
@@ -291,7 +292,7 @@ describe('LockstakeEngine farm selection', () => {
     t.expect((await indexer.SealUrn.getOrThrow(URN_ID)).reward_id).toBe(`1-${FARM_B}`);
 
     const selects = await indexer.SealSelectReward.getAll();
-    t.expect(selects.map((s) => [s.reward_id, s.ref]).sort()).toEqual([
+    t.expect(selects.map((s) => [s.reward_id, s.ref]).sort(byValue)).toEqual([
       [`1-${FARM_A}`, 12],
       [`1-${FARM_B}`, 0],
       [`1-${FARM_B}`, 0],
@@ -359,7 +360,7 @@ describe('LockstakeEngine reward claims and liquidations', () => {
     await run(indexer, [getReward(FARM_A, 33n), getReward(FARM_A, 0n)]);
 
     const claims = await indexer.SealGetReward.getAll();
-    t.expect(claims.map((c) => c.amt).sort()).toEqual([0n, 33n]);
+    t.expect(claims.map((c) => c.amt).sort(byValue)).toEqual([0n, 33n]);
     t.expect(claims[0]).toMatchObject({ urn_id: URN_ID, index: 0n, reward: FARM_A, to: TO });
     t.expect(await indexer.SealUrn.getOrThrow(URN_ID)).toEqual(before);
   });
@@ -370,7 +371,7 @@ describe('LockstakeEngine reward claims and liquidations', () => {
 
     t.expect((await indexer.SealUrn.getOrThrow(URN_ID)).auctionsCount).toBe(2n);
     const kicks = await indexer.SealOnKick.getAll();
-    t.expect(kicks.map((k) => k.wad).sort()).toEqual([40n, 60n]);
+    t.expect(kicks.map((k) => k.wad).sort(byValue)).toEqual([40n, 60n]);
     t.expect(kicks.every((k) => k.urn_id === URN_ID)).toBe(true);
   });
 
@@ -514,7 +515,7 @@ describe('LockstakeEngine SKY locks and frees', () => {
     t.expect(locks).toHaveLength(1);
     t.expect(locks[0]).toMatchObject({ urn_id: URN_ID, index: 0n, wad: 100n * RATE, ref: 9 });
     const frees = await indexer.SealFreeSky.getAll();
-    t.expect(frees.map((f) => [f.skyWad, f.skyFreed]).sort()).toEqual([
+    t.expect(frees.map((f) => [f.skyWad, f.skyFreed]).sort(byValue)).toEqual([
       [50n * RATE, 45n * RATE],
       [60n * RATE, 54n * RATE],
     ]);

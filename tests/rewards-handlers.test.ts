@@ -1,6 +1,7 @@
 import { describe, it } from 'vitest';
 import { createTestIndexer } from 'envio';
 import { nextPosition } from './helpers/effects';
+import { byValue } from './helpers/sort';
 
 // config.yaml sets address_format: lowercase, so event.srcAddress is lowercased
 const FARMS = [
@@ -73,7 +74,7 @@ describe.each(FARMS)('$contract', (farm) => {
     t.expect((await indexer.RewardSupplier.getOrThrow(supplierId(farm, BOB))).amount).toBe(50n);
 
     const supplies = await indexer.RewardSupply.getAll();
-    t.expect(supplies.map((s) => [s.user, s.amount, s.reward_id]).sort()).toEqual([
+    t.expect(supplies.map((s) => [s.user, s.amount, s.reward_id]).sort(byValue)).toEqual([
       [ALICE, 100n, rewardId(farm)],
       [BOB, 50n, rewardId(farm)],
     ]);
@@ -102,7 +103,7 @@ describe.each(FARMS)('$contract', (farm) => {
       totalRewardsClaimed: 13n,
     });
     const claims = await indexer.RewardClaim.getAll();
-    t.expect(claims.map((c) => [c.user, c.amount, c.reward_id]).sort()).toEqual([
+    t.expect(claims.map((c) => [c.user, c.amount, c.reward_id]).sort(byValue)).toEqual([
       [ALICE, 1n, rewardId(farm)],
       [ALICE, 7n, rewardId(farm)],
       [BOB, 5n, rewardId(farm)],
