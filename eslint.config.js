@@ -17,6 +17,7 @@ export default defineConfig(
     'generated/',
     'abis/',
     'build/',
+    'coverage/',
     'data/',
     'node_modules/',
     '.claude/',

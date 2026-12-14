@@ -4,5 +4,5 @@
     "allowJs": true
   },
   "include": ["**/*.ts", "**/*.mts", "**/*.cts", "**/*.js", "**/*.mjs", "**/*.cjs"],
-  "exclude": ["node_modules", ".claude", ".envio", "generated", "abis", "build", "data"]
+  "exclude": ["node_modules", ".claude", ".envio", "generated", "abis", "build", "coverage", "data"]
 }

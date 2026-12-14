@@ -4,3 +4,4 @@ build/
 .env
 data/ipfs
 data/postgres
+coverage/
